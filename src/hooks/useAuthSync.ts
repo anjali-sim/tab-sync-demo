@@ -8,15 +8,20 @@ import type { Log } from "../types";
 
 const readUser = () => localStorage.getItem(KEYS.user);
 
+// Keeps login state the same in every tab.
+// `listening` is the "Sync" checkbox: when false, this tab ignores the others.
 export function useAuthSync(listening: boolean, log: Log) {
   const [user, setUser] = useState(readUser);
 
+  // Save, update this tab, then tell the other tabs.
+  // This tab never receives its own broadcast, so it must call setUser itself.
   const login = (name: string) => {
     localStorage.setItem(KEYS.user, name);
     setUser(name);
     broadcast({ type: "LOGIN", user: name });
   };
 
+  // Same steps as login, plus RESET so the worker clears the chat.
   const logout = () => {
     localStorage.removeItem(KEYS.user);
     localStorage.removeItem(KEYS.lastRead);
@@ -53,6 +58,7 @@ export function useAuthSync(listening: boolean, log: Log) {
     if (listening) setUser(readUser());
   }, [listening]);
 
+  // Runs recheck on mount, when `listening` changes, and when the tab is hidden or shown.
   useEffect(() => {
     recheck();
     document.addEventListener("visibilitychange", recheck);

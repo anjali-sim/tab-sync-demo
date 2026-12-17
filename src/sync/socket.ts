@@ -17,6 +17,7 @@ if (isSharedWorkerSupported) {
   );
   port = worker.port;
   port.onmessage = ({ data }: MessageEvent<WorkerToTab>) => {
+    // Answer pings so the worker knows this tab is still open.
     if (data.type === 'PING') return sendToWorker({ type: 'PONG' });
     latest = data;
     listeners.forEach((fn) => fn(data));
@@ -30,6 +31,7 @@ if (isSharedWorkerSupported) {
   });
 }
 
+// Listen for snapshots. Returns a function that stops listening.
 export function subscribe(fn: Listener) {
   listeners.add(fn);
   if (latest) fn(latest);
@@ -38,6 +40,7 @@ export function subscribe(fn: Listener) {
   };
 }
 
+// Does nothing if SharedWorker is not supported.
 export function sendToWorker(message: TabToWorker): void {
   port?.postMessage(message);
 }

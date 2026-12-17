@@ -18,7 +18,7 @@ export default function Login({ onLogin }: Props) {
       <label htmlFor="name">Your name</label>
       <input id="name" value={name} onChange={(e) => setName(e.target.value)} />
       <button className="primary">Log in</button>
-      <p className="hint">Demo login only. There is no password or server.</p>
+      <p className="hint">Demo login only.</p>
     </form>
   );
 }

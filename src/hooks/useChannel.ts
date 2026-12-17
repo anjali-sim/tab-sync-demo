@@ -4,6 +4,7 @@ import type { ChannelEvent } from "../types";
 
 // Subscribe to BroadcastChannel messages with automatic cleanup.
 export function useChannel(handler: (event: ChannelEvent) => void) {
+  // Always holds the latest handler, so we subscribe once and never use old state.
   const ref = useRef(handler);
   useEffect(() => {
     ref.current = handler;

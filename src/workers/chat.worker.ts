@@ -18,18 +18,22 @@ const BOT_LINES: [author: string, text: string][] = [
   ['Meera', 'Lunch plans today?'],
 ];
 
+// Time-based ids that always increase, even for two messages in the same millisecond.
 const nextId = () => (lastId = Math.max(Date.now(), lastId + 1));
 
+// Send the same full state to every connected tab.
 function publish() {
   const snapshot: Snapshot = { type: 'SNAPSHOT', messages, tabs: ports.size };
   ports.forEach((_, p) => p.postMessage(snapshot));
 }
 
+// Add a message (keeping the last 30) and send it to all tabs.
 function addMessage(author: string, text: string) {
   messages = [...messages, { id: nextId(), author, text }].slice(-30);
   publish();
 }
 
+// Start the fake socket: one bot message every 8 seconds. Does nothing if already running.
 function startSocket() {
   if (timer) return;
   let i = messages.length;
@@ -38,6 +42,7 @@ function startSocket() {
   }, 8000);
 }
 
+// On logout: stop the bot messages and clear the chat.
 function resetSocket() {
   clearInterval(timer);
   timer = undefined;
@@ -60,6 +65,7 @@ setInterval(() => {
   if (changed) publish();
 }, 3000);
 
+// Runs once for each tab that connects. Each tab gets its own port.
 self.onconnect = (event) => {
   const port = event.ports[0];
   port.onmessage = ({ data }: MessageEvent<TabToWorker>) => {
@@ -67,6 +73,7 @@ self.onconnect = (event) => {
       ports.delete(port);
       return publish();
     }
+    // Any message proves the tab is alive, so update its last-seen time.
     const isNew = !ports.has(port);
     ports.set(port, Date.now());
     if (isNew || data.type === 'HELLO') publish();
