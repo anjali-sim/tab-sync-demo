@@ -4,7 +4,7 @@ import { isSharedWorkerSupported } from "../sync/socket";
 
 interface Props {
   messages: Message[];
-  lastRead: number;
+  isUnread: (m: Message) => boolean;
   unread: number;
   onSend: (text: string) => void;
   onMarkRead: () => void;
@@ -12,7 +12,7 @@ interface Props {
 
 export default function Chat({
   messages,
-  lastRead,
+  isUnread,
   unread,
   onSend,
   onMarkRead,
@@ -47,7 +47,7 @@ export default function Chat({
           <li className="hint">A message arrives every 8 seconds.</li>
         )}
         {[...messages].reverse().map((m) => (
-          <li key={m.id} className={m.id > lastRead ? "unread" : ""}>
+          <li key={m.id} className={isUnread(m) ? "unread" : ""}>
             <strong>{m.author}</strong> {m.text}
           </li>
         ))}

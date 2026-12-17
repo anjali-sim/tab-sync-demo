@@ -6,7 +6,7 @@ import { useAuthSync } from './hooks/useAuthSync';
 import { useThemeSync } from './hooks/useThemeSync';
 import { useReadSync } from './hooks/useReadSync';
 import { useSharedSocket } from './hooks/useSharedSocket';
-import type { Log, LogEntry } from './types';
+import type { Log, LogEntry, Message } from './types';
 
 export default function App() {
   // Per-tab switch used to demonstrate the problem.
@@ -24,7 +24,9 @@ export default function App() {
   const { lastRead, markRead, resetRead } = useReadSync(listening, log);
   const { messages, tabs, send } = useSharedSocket(user, log);
 
-  const unread = user ? messages.filter((m) => m.id > lastRead).length : 0;
+  // Your own messages never count as unread.
+  const isUnread = (m: Message) => m.id > lastRead && m.author !== user;
+  const unread = user ? messages.filter(isUnread).length : 0;
 
   useEffect(() => {
     document.title = unread ? `(${unread}) TeamChat` : 'TeamChat';
@@ -62,7 +64,7 @@ export default function App() {
         {user ? (
           <Chat
             messages={messages}
-            lastRead={lastRead}
+            isUnread={isUnread}
             unread={unread}
             onSend={send}
             onMarkRead={() => {
